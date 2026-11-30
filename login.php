@@ -155,7 +155,7 @@ require_once __DIR__ . '/includes/header.php';
                             <i class="bi bi-person me-1"></i>Email atau NPM
                         </label>
                         <input type="text" class="form-control py-2" id="identifier" name="identifier"
-                               value="<?= e($identifier) ?>" required autofocus>
+                               value="<?= e($identifier) ?>" placeholder="Masukkan email atau NPM akun" required autofocus>
                     </div>
 
                     <div class="mb-4">

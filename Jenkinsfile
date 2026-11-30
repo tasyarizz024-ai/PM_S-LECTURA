@@ -16,7 +16,7 @@ pipeline {
         }
         stage('Deploy') {
             steps {
-                sh 'rsync -av --delete --exclude=".git" --exclude="Jenkinsfile" --exclude="config/koneksi.php" ./ /var/www/project-php/'
+                sh 'rsync -av --delete --exclude=".git" --exclude="Jenkinsfile" --exclude=".env" ./ /var/www/project-php/'
             }
         }
     }

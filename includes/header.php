@@ -88,25 +88,16 @@ if ($user) {
                             <i class="bi bi-speedometer2 me-1"></i>Dashboard
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $activePage === 'jadwal' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/jadwal.php">
-                            <i class="bi bi-calendar3 me-1"></i>Jadwal Mengajar
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $activePage === 'kegiatan' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/kegiatan.php">
-                            <i class="bi bi-calendar2-event me-1"></i>Kegiatan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $activePage === 'slot' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/slot.php">
-                            <i class="bi bi-clock-history me-1"></i>Slot Konsultasi & Bimbingan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $activePage === 'pertemuan' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/pertemuan.php">
-                            <i class="bi bi-calendar2-heart me-1"></i>Permintaan Pertemuan
-                        </a>
+                    <li class="nav-item dropdown">
+                        <button class="nav-link dropdown-toggle <?= in_array($activePage, ['jadwal', 'kegiatan', 'slot', 'pertemuan'], true) ? 'active' : '' ?>" type="button" id="lecturerScheduleMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-calendar2-week me-1"></i>Jadwal & Aktivitas
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="lecturerScheduleMenu">
+                            <li><a class="dropdown-item <?= $activePage === 'jadwal' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/jadwal.php" <?= $activePage === 'jadwal' ? 'aria-current="page"' : '' ?>><i class="bi bi-calendar3 me-2"></i>Jadwal Mengajar</a></li>
+                            <li><a class="dropdown-item <?= $activePage === 'kegiatan' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/kegiatan.php" <?= $activePage === 'kegiatan' ? 'aria-current="page"' : '' ?>><i class="bi bi-calendar2-event me-2"></i>Kegiatan</a></li>
+                            <li><a class="dropdown-item <?= $activePage === 'slot' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/slot.php" <?= $activePage === 'slot' ? 'aria-current="page"' : '' ?>><i class="bi bi-clock-history me-2"></i>Slot Konsultasi & Bimbingan</a></li>
+                            <li><a class="dropdown-item <?= $activePage === 'pertemuan' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/pertemuan.php" <?= $activePage === 'pertemuan' ? 'aria-current="page"' : '' ?>><i class="bi bi-calendar2-heart me-2"></i>Permintaan Pertemuan</a></li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <?= $activePage === 'profil' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/profil.php">

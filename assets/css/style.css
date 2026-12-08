@@ -687,6 +687,10 @@ body:not(.login-page) > nav.navbar-polinela {
     background: rgba(255, 255, 255, 0.19);
 }
 
+.navbar-polinela .navbar-nav .dropdown-toggle {
+    white-space: nowrap;
+}
+
 .navbar-polinela .user-menu-toggle {
     min-height: 48px;
     padding: 0.32rem 0.6rem !important;
@@ -721,6 +725,12 @@ body:not(.login-page) > nav.navbar-polinela {
 .navbar-polinela .dropdown-item:hover {
     background: #edf7f0;
     color: var(--polinela-dark);
+}
+
+.navbar-polinela .dropdown-item.active {
+    background: #edf7f0;
+    color: var(--polinela-dark);
+    font-weight: 700;
 }
 
 main:not(.login-main) {
@@ -984,6 +994,11 @@ body:not(.login-page) footer {
     .navbar-polinela .navbar-nav .nav-link {
         display: flex;
         width: 100%;
+    }
+
+    .navbar-polinela .navbar-nav .dropdown-menu {
+        width: 100%;
+        margin-top: 0.25rem;
     }
 
     .navbar-polinela .navbar-nav.ms-auto {

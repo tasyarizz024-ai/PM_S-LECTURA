@@ -476,7 +476,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow">
-                <form method="POST">
+                <form method="POST" novalidate>
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="create_user">
                     <input type="hidden" name="prodi" value="<?= $selectedProdi ?>">

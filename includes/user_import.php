@@ -52,9 +52,12 @@ function validate_user_import(PDO $pdo, array $rows, int $prodiId, string $role)
             $rowErrors[] = 'nama wajib diisi (maksimal 100 karakter)';
             $rowFieldErrors['nama'][] = 'Nama wajib diisi dan maksimal 100 karakter.';
         }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 100) {
-            $rowErrors[] = 'email tidak valid atau melebihi 100 karakter';
-            $rowFieldErrors['email'][] = 'Alamat email tidak valid atau melebihi 100 karakter.';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $rowErrors[] = 'format email tidak valid';
+            $rowFieldErrors['email'][] = 'Format email tidak valid. Contoh: nama@domain.com.';
+        } elseif (mb_strlen($email) > 100) {
+            $rowErrors[] = 'email melebihi 100 karakter';
+            $rowFieldErrors['email'][] = 'Email maksimal 100 karakter.';
         }
         if ($role === 'mahasiswa' && ($npm === '' || !preg_match('/^[0-9]{1,8}$/', $npm))) {
             $rowErrors[] = 'NPM wajib diisi dengan angka (maksimal 8 digit)';

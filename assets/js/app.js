@@ -86,7 +86,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 return 'Konfirmasi kata sandi baru tidak cocok.';
             }
         }
-        return field.validity.valid ? '' : field.validationMessage;
+        if (field.validity.valid) return '';
+
+        const label = Array.from(field.labels || [])
+            .map(function (element) { return element.textContent.replace(/\s+/g, ' ').replace(/\(opsional\)/i, '').replace(/\*/g, '').trim(); })
+            .find(Boolean) || 'Kolom ini';
+        if (field.validity.valueMissing) {
+            return field.tagName === 'SELECT' ? label + ' wajib dipilih.' : label + ' wajib diisi.';
+        }
+        if (field.validity.typeMismatch && field.type === 'email') {
+            return 'Format email tidak valid. Contoh: nama@domain.com.';
+        }
+        if (field.validity.patternMismatch) {
+            if (field.name === 'npm') return 'NPM hanya boleh berisi angka dan maksimal 8 digit.';
+            if (field.name === 'nidn_nip') return 'NIDN/NIP hanya boleh berisi angka dan maksimal 18 digit.';
+            return 'Format ' + label.toLowerCase() + ' tidak sesuai. Periksa kembali format yang diminta.';
+        }
+        if (field.validity.tooLong) return label + ' maksimal ' + field.maxLength + ' karakter.';
+        if (field.validity.tooShort) return label + ' minimal ' + field.minLength + ' karakter.';
+        if (field.validity.rangeUnderflow) return label + ' tidak boleh kurang dari ' + field.min + '.';
+        if (field.validity.rangeOverflow) return label + ' tidak boleh lebih dari ' + field.max + '.';
+        if (field.validity.stepMismatch || field.validity.badInput) return 'Masukkan ' + label.toLowerCase() + ' dengan format yang benar.';
+        return 'Periksa kembali ' + label.toLowerCase() + '.';
     };
     const isSupportedField = function (field) {
         return field.matches('input, select, textarea')

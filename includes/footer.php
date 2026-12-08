@@ -48,6 +48,6 @@ if (typeof bootstrap === 'undefined') {
 }
 </script>
 <!-- Script Kustom S-LECTURA -->
-<script src="<?= BASE_URL ?>/assets/js/app.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/app.js?v=<?= (int)filemtime(__DIR__ . '/../assets/js/app.js') ?>"></script>
 </body>
 </html>

@@ -17,18 +17,19 @@ function user_xlsx_headers(string $role): array
 function validate_user_import(PDO $pdo, array $rows, int $prodiId, string $role): array
 {
     $errors = [];
+    $fieldErrors = [];
     $validRows = [];
     $emailsInFile = [];
     $npmInFile = [];
     $nidnInFile = [];
     if (!in_array($role, ['mahasiswa', 'dosen'], true)) {
-        return ['errors' => ['Jenis akun tidak valid.'], 'rows' => []];
+        return ['errors' => ['Jenis akun tidak valid.'], 'field_errors' => [], 'rows' => []];
     }
 
     $stmtProgram = $pdo->prepare("SELECT COUNT(*) FROM program_studi WHERE id = :id");
     $stmtProgram->execute([':id' => $prodiId]);
     if ((int)$stmtProgram->fetchColumn() !== 1) {
-        return ['errors' => ['Program studi yang dipilih tidak valid.'], 'rows' => []];
+        return ['errors' => ['Program studi yang dipilih tidak valid.'], 'field_errors' => [], 'rows' => []];
     }
 
     $stmtEmail = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(:email) LIMIT 1");
@@ -45,29 +46,36 @@ function validate_user_import(PDO $pdo, array $rows, int $prodiId, string $role)
         $npm = trim((string)($row['npm'] ?? ''));
         $nidn = trim((string)($row['nidn_nip'] ?? ''));
         $rowErrors = [];
+        $rowFieldErrors = [];
 
         if ($name === '' || mb_strlen($name) > 100) {
             $rowErrors[] = 'nama wajib diisi (maksimal 100 karakter)';
+            $rowFieldErrors['nama'][] = 'Nama wajib diisi dan maksimal 100 karakter.';
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 100) {
             $rowErrors[] = 'email tidak valid atau melebihi 100 karakter';
+            $rowFieldErrors['email'][] = 'Alamat email tidak valid atau melebihi 100 karakter.';
         }
-        if ($role === 'mahasiswa' && ($npm === '' || mb_strlen($npm) > 20)) {
-            $rowErrors[] = 'NPM wajib diisi (maksimal 20 karakter)';
+        if ($role === 'mahasiswa' && ($npm === '' || !preg_match('/^[0-9]{1,8}$/', $npm))) {
+            $rowErrors[] = 'NPM wajib diisi dengan angka (maksimal 8 digit)';
+            $rowFieldErrors['npm'][] = 'NPM wajib diisi dengan angka dan maksimal 8 digit.';
         }
         if ($role === 'dosen') {
-            if ($nidn !== '' && mb_strlen($nidn) > 30) {
-                $rowErrors[] = 'NIDN/NIP maksimal 30 karakter';
+            if ($nidn !== '' && !preg_match('/^[0-9]{1,18}$/', $nidn)) {
+                $rowErrors[] = 'NIDN/NIP hanya boleh berisi angka (maksimal 18 digit)';
+                $rowFieldErrors['nidn_nip'][] = 'NIDN/NIP hanya boleh berisi angka dan maksimal 18 digit.';
             }
         }
         $emailKey = mb_strtolower($email);
         if ($email !== '' && isset($emailsInFile[$emailKey])) {
             $rowErrors[] = 'email duplikat di dalam file';
+            $rowFieldErrors['email'][] = 'Email duplikat di dalam data yang dikirim.';
         } elseif ($email !== '') {
             $emailsInFile[$emailKey] = true;
             $stmtEmail->execute([':email' => $email]);
             if ($stmtEmail->fetchColumn()) {
                 $rowErrors[] = 'email sudah digunakan';
+                $rowFieldErrors['email'][] = 'Email sudah digunakan.';
             }
         }
 
@@ -75,11 +83,13 @@ function validate_user_import(PDO $pdo, array $rows, int $prodiId, string $role)
             $npmKey = mb_strtolower($npm);
             if (isset($npmInFile[$npmKey])) {
                 $rowErrors[] = 'NPM duplikat di dalam file';
+                $rowFieldErrors['npm'][] = 'NPM duplikat di dalam data yang dikirim.';
             } else {
                 $npmInFile[$npmKey] = true;
                 $stmtNpm->execute([':user_npm' => $npm, ':student_npm' => $npm]);
                 if ($stmtNpm->fetchColumn()) {
                     $rowErrors[] = 'NPM sudah digunakan';
+                    $rowFieldErrors['npm'][] = 'NPM sudah digunakan.';
                 }
             }
         }
@@ -88,17 +98,20 @@ function validate_user_import(PDO $pdo, array $rows, int $prodiId, string $role)
             $nidnKey = mb_strtolower($nidn);
             if (isset($nidnInFile[$nidnKey])) {
                 $rowErrors[] = 'NIDN/NIP duplikat di dalam file';
+                $rowFieldErrors['nidn_nip'][] = 'NIDN/NIP duplikat di dalam data yang dikirim.';
             } else {
                 $nidnInFile[$nidnKey] = true;
                 $stmtNidn->execute([':nidn' => $nidn]);
                 if ($stmtNidn->fetchColumn()) {
                     $rowErrors[] = 'NIDN/NIP sudah digunakan';
+                    $rowFieldErrors['nidn_nip'][] = 'NIDN/NIP sudah digunakan.';
                 }
             }
         }
 
         if ($rowErrors) {
             $errors[] = 'Baris ' . $rowNumber . ': ' . implode('; ', $rowErrors) . '.';
+            $fieldErrors[$rowNumber] = $rowFieldErrors;
             continue;
         }
 
@@ -116,7 +129,7 @@ function validate_user_import(PDO $pdo, array $rows, int $prodiId, string $role)
         $errors[] = 'Tidak ada baris akun valid untuk diimpor.';
     }
 
-    return ['errors' => $errors, 'rows' => $validRows];
+    return ['errors' => $errors, 'field_errors' => $fieldErrors, 'rows' => $validRows];
 }
 
 function insert_user_import(PDO $pdo, array $rows, int $prodiId): array

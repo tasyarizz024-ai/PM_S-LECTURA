@@ -129,7 +129,7 @@ require_once __DIR__ . '/includes/header.php';
                         </label>
                         <input type="password" class="form-control" id="password_baru"
                                name="password_baru" placeholder="Minimal 8 karakter"
-                               required autocomplete="new-password">
+                               required minlength="8" autocomplete="new-password">
                         <div class="form-text small text-muted">Minimal 8 karakter, gunakan kombinasi huruf dan angka.</div>
                     </div>
 

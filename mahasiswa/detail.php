@@ -10,6 +10,7 @@ require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/meetings.php';
 require_once __DIR__ . '/../includes/notifications.php';
+require_once __DIR__ . '/../includes/lecturer_activities.php';
 
 require_role('mahasiswa');
 
@@ -170,6 +171,7 @@ $stmtJadwal = $pdo->prepare(
 );
 $stmtJadwal->execute([':id_dosen' => $idDosen]);
 $jadwalList = $stmtJadwal->fetchAll();
+$kegiatanList = lecturer_public_activities($pdo, $idDosen);
 
 // 3. Ambil Slot Konsultasi Aktif
 $orderHariSlot = "FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat')";
@@ -347,6 +349,39 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 <?php endif; ?>
             </div>
+        </div>
+    </div>
+
+    <!-- Kegiatan non-mengajar yang dibagikan oleh dosen -->
+    <div class="col-12">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header card-header-polinela d-flex justify-content-between align-items-center py-3">
+                <span class="fw-bold"><i class="bi bi-calendar2-event me-2 text-success"></i>Kegiatan Dosen</span>
+                <span class="badge bg-success"><?= count($kegiatanList) ?> kegiatan</span>
+            </div>
+            <?php if (!$kegiatanList): ?>
+                <div class="card-body text-center py-4">
+                    <p class="text-muted small mb-0">Belum ada kegiatan yang dibagikan dosen.</p>
+                </div>
+            <?php else: ?>
+                <div class="list-group list-group-flush">
+                    <?php foreach ($kegiatanList as $kegiatan): ?>
+                        <div class="list-group-item px-3 py-3">
+                            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+                                <div>
+                                    <span class="badge bg-success-subtle text-success me-1"><?= e(lecturer_activity_categories()[$kegiatan['kategori']] ?? 'Lainnya') ?></span>
+                                    <strong><?= e($kegiatan['judul']) ?></strong>
+                                </div>
+                                <div class="small text-secondary text-sm-end text-nowrap">
+                                    <i class="bi bi-calendar3 me-1"></i><?= e(date('d/m/Y', strtotime($kegiatan['tanggal']))) ?>
+                                    <span class="mx-1">&bull;</span>
+                                    <i class="bi bi-clock me-1"></i><?= e(substr($kegiatan['jam_mulai'], 0, 5)) ?>–<?= e(substr($kegiatan['jam_selesai'], 0, 5)) ?> WIB
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 

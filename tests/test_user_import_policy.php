@@ -31,6 +31,54 @@ $pdo->exec('CREATE TABLE dosen (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id IN
 $pdo->exec('CREATE TABLE status_ketersediaan (id_dosen INTEGER, status TEXT, catatan TEXT)');
 $pdo->exec('INSERT INTO program_studi (id) VALUES (1)');
 
+$invalidStudentId = validate_user_import(
+    $pdo,
+    [['_row_number' => 1, 'nama' => 'Mahasiswa Uji', 'email' => 'mhs@example.test', 'npm' => '123456789']],
+    1,
+    'mahasiswa'
+);
+assertUserImportPolicy(isset($invalidStudentId['field_errors'][1]['npm']), 'NPM longer than 8 digits must be rejected against its field.');
+
+$invalidStudentCharacters = validate_user_import(
+    $pdo,
+    [['_row_number' => 1, 'nama' => 'Mahasiswa Uji', 'email' => 'mhs2@example.test', 'npm' => '1234ABCD']],
+    1,
+    'mahasiswa'
+);
+assertUserImportPolicy(isset($invalidStudentCharacters['field_errors'][1]['npm']), 'NPM must contain digits only.');
+
+$invalidLecturerId = validate_user_import(
+    $pdo,
+    [['_row_number' => 1, 'nama' => 'Dosen Uji', 'email' => 'dosen2@example.test', 'nidn_nip' => '1234567890123456789']],
+    1,
+    'dosen'
+);
+assertUserImportPolicy(isset($invalidLecturerId['field_errors'][1]['nidn_nip']), 'NIDN/NIP longer than 18 digits must be rejected against its field.');
+
+$invalidLecturerCharacters = validate_user_import(
+    $pdo,
+    [['_row_number' => 1, 'nama' => 'Dosen Uji', 'email' => 'dosen3@example.test', 'nidn_nip' => '12345678abcdefgh']],
+    1,
+    'dosen'
+);
+assertUserImportPolicy(isset($invalidLecturerCharacters['field_errors'][1]['nidn_nip']), 'NIDN/NIP must contain digits only.');
+
+$maximumStudentId = validate_user_import(
+    $pdo,
+    [['_row_number' => 1, 'nama' => 'Mahasiswa Uji', 'email' => 'mhsmax@example.test', 'npm' => '12345678']],
+    1,
+    'mahasiswa'
+);
+assertUserImportPolicy(!$maximumStudentId['errors'], 'An 8-digit NPM must be accepted.');
+
+$maximumLecturerId = validate_user_import(
+    $pdo,
+    [['_row_number' => 1, 'nama' => 'Dosen Uji', 'email' => 'dosenmax@example.test', 'nidn_nip' => '123456789012345678']],
+    1,
+    'dosen'
+);
+assertUserImportPolicy(!$maximumLecturerId['errors'], 'An 18-digit NIDN/NIP must be accepted.');
+
 $lecturerImport = validate_user_import(
     $pdo,
     [['nama' => 'Dosen Uji', 'email' => 'dosen@example.test', 'nidn_nip' => '12345']],

@@ -75,3 +75,15 @@ Dokumen ini memuat matriks pengujian fungsional *black-box*, validasi integritas
 
 ## 3. Kesimpulan Pengujian
 Pengujian fitur sebelumnya tercatat pada matriks di atas. Untuk pembaruan ini, migrasi 005, pemeriksaan sintaks PHP, tes terarah, serta alur browser admin jurusan, pengajuan, usulan waktu, konfirmasi, bentrok, penyelesaian, laporan agregat, dan notifikasi telah dijalankan. Akun dan data uji sementara dibersihkan setelah pengujian.
+
+## 4. Validasi Inline dan Kegiatan Dosen
+
+| ID Uji | Kasus Uji | Hasil yang Diharapkan | Verifikasi |
+|---|---|---|---|
+| TC-FORM-01 | Validasi kolom saat blur | Field wajib, format email, tanggal/waktu, panjang, dan pola angka menampilkan pesan tepat di bawah field saat pengguna meninggalkan kolom; pesan hilang setelah diperbaiki. Field pencarian/filter tidak diwajibkan. | Handler bersama di `assets/js/app.js`; alur browser perlu dicek manual pada beberapa halaman. |
+| TC-ADM-09 | Error tambah akun manual | Jika server menolak data, modal tetap terbuka, nilai isian dipertahankan, dan pesan field tampil di bawah nama/email/NPM/NIDN-NIP. | `tests/test_user_import_policy.php` menguji aturan dan pemetaan field; submit browser perlu dicek manual. |
+| TC-ADM-10 | Batas NPM dan NIDN/NIP | NPM hanya angka maksimal 8 digit; NIDN/NIP hanya angka maksimal 18 digit. Nilai tepat pada batas diterima. | `php tests/test_user_import_policy.php`. |
+| TC-KEGIATAN-01 | CRUD kegiatan dosen | Dosen dapat membuat, mengubah, dan menghapus kegiatan miliknya; tanggal, kategori, dan jam divalidasi; dosen lain tidak dapat mengubah kegiatan tersebut. | `php tests/test_lecturer_activities.php`; CRUD melalui browser perlu dicek manual. |
+| TC-KEGIATAN-02 | Informasi kegiatan mahasiswa | Detail dosen menampilkan judul, kategori, tanggal, dan jam saja; catatan internal tidak ikut dikirim untuk tampilan mahasiswa. | `php tests/test_lecturer_activities.php`; tampilan browser perlu dicek manual. |
+
+Migrasi kegiatan baru: `database/migrations/012_kegiatan_dosen.sql`. Jalankan migrasi pada salinan database sebelum memasangnya pada database aktif.

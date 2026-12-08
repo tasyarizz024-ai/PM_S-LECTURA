@@ -94,6 +94,11 @@ if ($user) {
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link <?= $activePage === 'kegiatan' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/kegiatan.php">
+                            <i class="bi bi-calendar2-event me-1"></i>Kegiatan
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link <?= $activePage === 'slot' ? 'active' : '' ?>" href="<?= BASE_URL ?>/dosen/slot.php">
                             <i class="bi bi-clock-history me-1"></i>Slot Konsultasi & Bimbingan
                         </a>

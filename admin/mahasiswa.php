@@ -54,6 +54,20 @@ if (($_GET['template'] ?? '') === 'users') {
 }
 
 $errors = [];
+$manualAccountFieldErrors = [];
+$manualAccountFieldValues = [
+    'account_role' => 'mahasiswa',
+    'nama' => '',
+    'email' => '',
+    'npm' => '',
+    'nidn_nip' => '',
+];
+$manualAccountSubmitted = $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'create_user';
+if ($manualAccountSubmitted) {
+    foreach ($manualAccountFieldValues as $field => $defaultValue) {
+        $manualAccountFieldValues[$field] = trim((string)($_POST[$field] ?? $defaultValue));
+    }
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $errors[] = 'Sesi form tidak valid. Muat ulang halaman dan coba lagi.';
@@ -112,6 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
                 $result = validate_user_import($pdo, [$row], $selectedProdi, $accountRole);
                 $errors = $result['errors'];
+                $manualAccountFieldErrors = $result['field_errors'][1] ?? [];
                 if (!$errors) {
                     try {
                         $pdo->beginTransaction();
@@ -160,8 +175,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $errors[] = 'Email sudah digunakan akun lain.';
                     }
                 }
-                if ($nidn !== '' && mb_strlen($nidn) > 30) {
-                    $errors[] = 'NIDN/NIP maksimal 30 karakter.';
+                if ($nidn !== '' && !preg_match('/^[0-9]{1,18}$/', $nidn)) {
+                    $errors[] = 'NIDN/NIP hanya boleh berisi angka dan maksimal 18 digit.';
                 } elseif ($nidn !== '') {
                     $stmtDuplicateNidn = $pdo->prepare("SELECT id FROM dosen WHERE nidn_nip = :nidn AND user_id != :user_id LIMIT 1");
                     $stmtDuplicateNidn->execute([':nidn' => $nidn, ':user_id' => $lecturerUserId]);
@@ -479,26 +494,30 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="mb-3">
                             <label class="form-label fw-semibold" for="manualAccountRole">Jenis akun</label>
                             <select class="form-select" name="account_role" id="manualAccountRole" required>
-                                <option value="mahasiswa">Mahasiswa</option>
-                                <option value="dosen">Dosen</option>
+                                <option value="mahasiswa" <?= $manualAccountFieldValues['account_role'] === 'mahasiswa' ? 'selected' : '' ?>>Mahasiswa</option>
+                                <option value="dosen" <?= $manualAccountFieldValues['account_role'] === 'dosen' ? 'selected' : '' ?>>Dosen</option>
                             </select>
                         </div>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold" for="manualAccountName">Nama lengkap</label>
-                                <input class="form-control" type="text" name="nama" id="manualAccountName" maxlength="100" required>
+                                <input class="form-control <?= isset($manualAccountFieldErrors['nama']) ? 'is-invalid' : '' ?>" type="text" name="nama" id="manualAccountName" maxlength="100" required value="<?= e($manualAccountFieldValues['nama']) ?>" <?= isset($manualAccountFieldErrors['nama']) ? 'aria-invalid="true" aria-describedby="manualAccountNameFeedback" data-server-invalid="true"' : '' ?>>
+                                <?php if (isset($manualAccountFieldErrors['nama'])): ?><div class="invalid-feedback d-block" data-inline-feedback data-owner="manualAccountName" id="manualAccountNameFeedback"><?= e(implode(' ', $manualAccountFieldErrors['nama'])) ?></div><?php endif; ?>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold" for="manualAccountEmail">Email</label>
-                                <input class="form-control" type="email" name="email" id="manualAccountEmail" maxlength="100" required>
+                                <input class="form-control <?= isset($manualAccountFieldErrors['email']) ? 'is-invalid' : '' ?>" type="email" name="email" id="manualAccountEmail" maxlength="100" required value="<?= e($manualAccountFieldValues['email']) ?>" <?= isset($manualAccountFieldErrors['email']) ? 'aria-invalid="true" aria-describedby="manualAccountEmailFeedback" data-server-invalid="true"' : '' ?>>
+                                <?php if (isset($manualAccountFieldErrors['email'])): ?><div class="invalid-feedback d-block" data-inline-feedback data-owner="manualAccountEmail" id="manualAccountEmailFeedback"><?= e(implode(' ', $manualAccountFieldErrors['email'])) ?></div><?php endif; ?>
                             </div>
                             <div class="col-md-6" id="manualStudentFields">
                                 <label class="form-label fw-semibold" for="manualAccountNpm">NPM</label>
-                                <input class="form-control" type="text" name="npm" id="manualAccountNpm" maxlength="20">
+                                <input class="form-control <?= isset($manualAccountFieldErrors['npm']) ? 'is-invalid' : '' ?>" type="text" name="npm" id="manualAccountNpm" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8" value="<?= e($manualAccountFieldValues['npm']) ?>" <?= isset($manualAccountFieldErrors['npm']) ? 'aria-invalid="true" aria-describedby="manualAccountNpmFeedback" data-server-invalid="true"' : '' ?>>
+                                <?php if (isset($manualAccountFieldErrors['npm'])): ?><div class="invalid-feedback d-block" data-inline-feedback data-owner="manualAccountNpm" id="manualAccountNpmFeedback"><?= e(implode(' ', $manualAccountFieldErrors['npm'])) ?></div><?php endif; ?>
                             </div>
                             <div class="col-md-6 d-none" id="manualLecturerIdField">
                                 <label class="form-label fw-semibold" for="manualAccountNidn">NIDN/NIP <span class="fw-normal text-muted">(opsional)</span></label>
-                                <input class="form-control" type="text" name="nidn_nip" id="manualAccountNidn" maxlength="30" disabled>
+                                <input class="form-control <?= isset($manualAccountFieldErrors['nidn_nip']) ? 'is-invalid' : '' ?>" type="text" name="nidn_nip" id="manualAccountNidn" inputmode="numeric" pattern="[0-9]{1,18}" maxlength="18" value="<?= e($manualAccountFieldValues['nidn_nip']) ?>" <?= isset($manualAccountFieldErrors['nidn_nip']) ? 'aria-invalid="true" aria-describedby="manualAccountNidnFeedback" data-server-invalid="true"' : 'disabled' ?>>
+                                <?php if (isset($manualAccountFieldErrors['nidn_nip'])): ?><div class="invalid-feedback d-block" data-inline-feedback data-owner="manualAccountNidn" id="manualAccountNidnFeedback"><?= e(implode(' ', $manualAccountFieldErrors['nidn_nip'])) ?></div><?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -752,7 +771,7 @@ require_once __DIR__ . '/../includes/header.php';
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="editLecturerNidn">NIDN/NIP (opsional)</label>
-                            <input class="form-control" id="editLecturerNidn" name="nidn_nip" maxlength="30">
+                            <input class="form-control" id="editLecturerNidn" name="nidn_nip" inputmode="numeric" pattern="[0-9]{1,18}" maxlength="18">
                         </div>
                         <div class="small text-muted">Bidang keahlian diisi dan diperbarui sendiri oleh dosen melalui profilnya.</div>
                     </div>
@@ -864,6 +883,13 @@ document.addEventListener('DOMContentLoaded', function () {
         };
         manualRoleSelect.addEventListener('change', updateManualFields);
         updateManualFields();
+    }
+
+    if (<?= $manualAccountSubmitted ? 'true' : 'false' ?>) {
+        window.addEventListener('load', function () {
+            const modalElement = document.getElementById('createUserModal');
+            if (modalElement) bootstrap.Modal.getOrCreateInstance(modalElement).show();
+        });
     }
 });
 </script>

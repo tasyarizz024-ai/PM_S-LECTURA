@@ -270,7 +270,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                     <div class="mb-3">
                         <label for="password_baru" class="form-label fw-semibold small text-secondary">Kata Sandi Baru *</label>
-                        <input type="password" class="form-control" id="password_baru" name="password_baru" placeholder="Minimal 6 karakter" required>
+                        <input type="password" class="form-control" id="password_baru" name="password_baru" placeholder="Minimal 6 karakter" minlength="6" required>
                     </div>
 
                     <div class="mb-4">
